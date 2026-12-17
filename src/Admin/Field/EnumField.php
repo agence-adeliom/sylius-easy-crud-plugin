@@ -69,6 +69,8 @@ final class EnumField implements FieldInterface
             ->setLabel($label)
             ->setFormType(ChoiceType::class)
             ->addFormTheme('@SyliusEasyCrudPlugin/field/enum/form.html.twig')
+            ->setGridTemplatePath('@SyliusEasyCrudPlugin/field/enum/grid.html.twig')
+            ->setShowTemplatePath('@SyliusEasyCrudPlugin/field/enum/show.html.twig')
             ->setCustomOption(self::OPTION_ENUM, null)
             ->setCustomOption(self::OPTION_RENDER_AS_BADGES, true)
             ->setCustomOption(self::OPTION_RENDER_EXPANDED, false)
@@ -97,18 +99,27 @@ final class EnumField implements FieldInterface
     }
 
     /**
-     * Possible values of $badgeSelector:
-     *   * true: all values are displayed as 'secondary' badges
-     *   * false: no badges are displayed; values are displayed as regular text
-     *   * array: [$fieldValue => $badgeType, ...] (e.g. ['foo' => 'primary', 7 => 'warning', 'cancelled' => 'danger'])
-     *   * callable: function(FieldDto $field): string { return '...' }
-     *     (e.g. function(FieldDto $field) { return $field->getValue() < 10 ? 'warning' : 'primary'; }).
+     * How the list and the show page display the translated label of the value:
+     *   * true (default): a 'secondary' badge for every value
+     *   * false: plain text
+     *   * array: [$fieldValue => $badgeType, ...] (e.g. ['published' => 'success', 'pending' => 'warning']), 'secondary'
+     *     for a value missing from the map
      *
      * Possible badge types: 'success', 'warning', 'danger', 'info', 'primary', 'secondary', 'light', 'dark'
+     *
+     * @param bool|array<int|string, string>|null $badgeSelector null is read as false
      */
-    public function renderAsBadges(?bool $badgeSelector = true): self
+    public function renderAsBadges(bool|array|null $badgeSelector = true): self
     {
-        $this->setCustomOption(self::OPTION_RENDER_AS_BADGES, $badgeSelector);
+        if (\is_array($badgeSelector)) {
+            foreach ($badgeSelector as $value => $badgeType) {
+                if (!\in_array($badgeType, self::VALID_BADGE_TYPES, true)) {
+                    throw new InvalidConfigurationException(sprintf('The badge type of the value "%s" must be one of "%s" ("%s" given).', $value, implode('", "', self::VALID_BADGE_TYPES), $badgeType));
+                }
+            }
+        }
+
+        $this->setCustomOption(self::OPTION_RENDER_AS_BADGES, $badgeSelector ?? false);
 
         return $this;
     }

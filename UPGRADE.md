@@ -1,5 +1,17 @@
 # Upgrade
 
+## 2.3.5
+
+### `EnumField` shows the translated label in the list and the show page
+
+The list and the show page displayed the raw value of an `EnumField` (`published`). They now display its translated
+label (`sylius_easy_crud_plugin.enum.<property>.<value>`, the label of the form choice), in a badge by default
+(`badge bg-secondary-lt`). `renderAsBadges()` also accepts a badge type per value, for instance
+`['published' => 'success', 'pending' => 'warning']`, and `renderAsBadges(false)` displays plain text. The list cell
+carries the raw value in `data-enum-value`.
+
+A project that displayed the raw value on purpose sets its own template with `setGridTemplatePath()`.
+
 ## 2.3.3
 
 ### New `PositionSortableField`

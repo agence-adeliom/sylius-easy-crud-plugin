@@ -71,6 +71,61 @@ final class EnumConfigurator implements FieldConfiguratorInterface
         return $choices;
     }
 
+    /**
+     * The selected values of the field, as the list and the show page display them: the label of the value in the
+     * `choices` form option (a translation key), and the CSS classes of its badge (null when rendered as text).
+     * A value missing from the choices is left out.
+     *
+     * @return list<array{value: int|string, label: string, badgeClass: string|null}>
+     */
+    public function selectedChoices(FieldDto $field, mixed $value): array
+    {
+        $choices = $field->getFormTypeOption('choices');
+        if (!\is_array($choices)) {
+            return [];
+        }
+
+        $labels = [];
+        foreach ($choices as $label => $choice) {
+            if (\is_int($choice) || \is_string($choice)) {
+                $labels[$choice] = (string) $label;
+            }
+        }
+
+        $badgeSelector = $field->getCustomOption(EnumField::OPTION_RENDER_AS_BADGES);
+        $selected = [];
+        // a scalar or an Enum for a single choice, an array for multiple choices
+        foreach (\is_array($value) ? $value : [$value] as $selectedValue) {
+            if ($selectedValue instanceof Enum) {
+                $selectedValue = $selectedValue->getValue();
+            }
+            if ((!\is_int($selectedValue) && !\is_string($selectedValue)) || !isset($labels[$selectedValue])) {
+                continue;
+            }
+
+            $selected[] = [
+                'value' => $selectedValue,
+                'label' => $labels[$selectedValue],
+                'badgeClass' => $this->badgeClass($badgeSelector, $selectedValue),
+            ];
+        }
+
+        return $selected;
+    }
+
+    private function badgeClass(mixed $badgeSelector, int|string $value): ?string
+    {
+        if (\is_array($badgeSelector)) {
+            $badgeType = $badgeSelector[$value] ?? 'secondary';
+        } elseif (true === $badgeSelector) {
+            $badgeType = 'secondary';
+        } else {
+            return null;
+        }
+
+        return sprintf('badge bg-%s-lt', \is_string($badgeType) ? $badgeType : 'secondary');
+    }
+
     public function formatValue(FieldDto $field, mixed $value): mixed
     {
         return $value;
