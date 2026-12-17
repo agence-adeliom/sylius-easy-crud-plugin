@@ -1,0 +1,8 @@
+<div class="row">
+    <div class="col-12 col-md-4 fw-bold">{{ (field.label ?? field.property)|trans }}</div>
+    <div class="col-12 col-md-8">
+        {% for choice in field.configurator.selectedChoices(field, data) %}
+            <span{% if choice.badgeClass %} class="{{ choice.badgeClass }}"{% endif %} data-enum-value="{{ choice.value }}">{{ choice.label|trans }}</span>
+        {% endfor %}
+    </div>
+</div>

@@ -72,7 +72,12 @@ yield SlugField::new('slug')
 // Choice field based on Enum
 yield EnumField::new('state')
     ->setEnum(ThreeStateStatusEnum::class)
-    ->renderExpanded();
+    ->renderExpanded()
+    // list and show page: a badge per value (true: 'secondary' for all, false: plain text)
+    ->renderAsBadges(['published' => 'success', 'pending' => 'warning']);
+
+// The label of a value is the translation key sylius_easy_crud_plugin.enum.<property>.<value>, in the form, the
+// list and the show page. The list cell carries the raw value in data-enum-value, for the CSS of the project.
 
 // Select related resource
 yield ResourceChoiceField::new('taxon')

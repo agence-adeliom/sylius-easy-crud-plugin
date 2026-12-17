@@ -90,6 +90,29 @@ final class EnumFieldTest extends TestCase
         $this->assertFalse($field->getAsDto()->getCustomOption(EnumField::OPTION_RENDER_AS_BADGES));
     }
 
+    public function testRenderAsBadgesAcceptsABadgeTypePerValue(): void
+    {
+        $field = EnumField::new('status')->renderAsBadges(['published' => 'success', 'draft' => 'warning']);
+
+        $this->assertSame(['published' => 'success', 'draft' => 'warning'], $field->getAsDto()->getCustomOption(EnumField::OPTION_RENDER_AS_BADGES));
+    }
+
+    public function testRenderAsBadgesRejectsAnUnknownBadgeType(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/badge type of the value "published" must be one of .* \("green" given\)/');
+
+        EnumField::new('status')->renderAsBadges(['published' => 'green']);
+    }
+
+    public function testGridAndShowTemplatePathsAreSet(): void
+    {
+        $field = EnumField::new('status');
+
+        $this->assertSame('@SyliusEasyCrudPlugin/field/enum/grid.html.twig', $field->getAsDto()->getGridTemplatePath());
+        $this->assertSame('@SyliusEasyCrudPlugin/field/enum/show.html.twig', $field->getAsDto()->getShowTemplatePath());
+    }
+
     public function testRenderExpanded(): void
     {
         $field = EnumField::new('status')->renderExpanded(true);

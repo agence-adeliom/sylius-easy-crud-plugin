@@ -1,0 +1,8 @@
+{#
+    EnumField column: the translated label of each selected value, in a badge unless renderAsBadges(false). The raw
+    value is in `data-enum-value`, for the CSS of the project (for instance to dim the row of an unpublished resource).
+#}
+{% set field = options.vars.field %}
+{% for choice in field.configurator.selectedChoices(field, data) %}
+    <span{% if choice.badgeClass %} class="{{ choice.badgeClass }}"{% endif %} data-enum-value="{{ choice.value }}">{{ choice.label|trans }}</span>
+{% endfor %}
